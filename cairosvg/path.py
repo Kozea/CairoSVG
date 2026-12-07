@@ -161,6 +161,8 @@ def path(surface, node):
             surface.context.set_tolerance(0.00001)
             x1, y1 = current_point
             rx, ry, string = point(surface, string)
+            # Negative radii signs are dropped, see SVG 1.1 F.6.6.1
+            rx, ry = abs(rx), abs(ry)
             rotation, string = string.split(' ', 1)
             rotation = radians(float(rotation))
 
