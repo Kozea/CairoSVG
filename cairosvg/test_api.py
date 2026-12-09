@@ -119,6 +119,16 @@ def test_low_level_api():
     assert cairo.SurfacePattern(png_surface.cairo)
 
 
+@pytest.mark.parametrize('radii', ('-30 -20', '30 -20', '-30 20'))
+def test_arc_negative_radii(radii):
+    """Test that the signs of arc radii are ignored."""
+    path = (
+        b'<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200">'
+        b'<path d="M 100 100 A %s 30 0 1 150 120" stroke="black" fill="none"/>'
+        b'</svg>')
+    assert svg2png(path % radii.encode()) == svg2png(path % b'30 20')
+
+
 def test_script(tmp_path):
     """Test the ``cairosvg`` script and the ``main`` function."""
     expected_png = svg2png(SVG_SAMPLE)[:100]
