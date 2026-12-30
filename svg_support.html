@@ -1,0 +1,950 @@
+<html lang="en">
+  <head>
+    <title>CairoSVG</title>
+    <meta charset="utf-8">
+    <meta name="description" content="Convert your SVG files to PDF and PNG.">
+    <link href="static/style.css" rel="stylesheet">
+  </head>
+  <body>
+    <nav>
+      <ul>
+        <li><a href="index.html">Home</a></li>
+        <li><a href="documentation.html">Documentation</a></li>
+      </ul>
+    </nav>
+    <header>
+      <h1>CairoSVG — SVG 1.1 Support</h1>
+      <p>Convert your SVG files to PDF and PNG.</p>
+    </header>
+
+    <p>
+      Here is the support status of the different elements of SVG 1.1.
+      The different sections correspond to those from the
+      <a href="http://www.w3.org/TR/SVG11/">specification</a>. You'll find more
+      simple information and tips on the <a href="documentation.html">documentation page</a>.
+    </p>
+
+    <section>
+      <h2>Introduction</h2>
+
+      <h3>About SVG</h3>
+      <p>
+        No animations are supported in CairoSVG, as the output formats are mainly
+        static. More generally, no real DOM support is offered, highly limiting the
+        possibility of implementing features such as JavaScript support.
+      </p>
+
+      <h3>SVG MIME type, file name extension and Macintosh file type</h3>
+      <p>
+        CairoSVG can directly read gzip-compressed SVG files, relying on the <code>.svg</code>
+        or <code>.svgz</code> input file extension to know if the file should be uncompressed.
+      </p>
+
+      <h3>SVG Namespace, Public Identifier and System Identifier</h3>
+      <p>
+        CairoSVG does not rely on the namespace URL, public identifier and system
+        identifier URL. No DTD validation is provided.
+      </p>
+
+      <h3>Compatibility with Other Standards Efforts</h3>
+      <p>
+        Based on ElementTree, CairoSVG needs a real XML path and is not fault tolerant
+        when parsing the XML. However, basic XML features such as namespaces are
+        internally used. XLink is partially supported and should work for the standard
+        usage.
+      </p>
+      <p>
+        Inline and external CSS is basically supported.
+      </p>
+      <p>
+        External XSLT, DOM, XML-SS, SMIL and Web Accessibility are not supported at
+        all.
+      </p>
+      <p>
+        The basic Unicode features are supported, and should work for latin
+        left-to-right-written languages. Other configurations are not tested yet.
+      </p>
+
+      <h3>Terminology</h3>
+      <p>
+        This document is not an RFC.
+      </p>
+
+      <h3>Definitions</h3>
+      <p>
+        This document does not really follow the definitions coming from
+        this part (see previous chapter).
+      </p>
+    </section>
+
+    <section>
+      <h2>Concepts</h2>
+
+      <h3>Explaining the name: SVG</h3>
+      <p>
+        CairoSVG respects the scalable and vector parts of the format, when
+        possible. PDF and PostScript formats allow vector graphics, and Cairo exports
+        to these formats without rastering when possible.
+      </p>
+      <p>
+        Based on ElementTree, CairoSVG needs SVG files that are XML tree, and is not
+        fault-tolerent. Namespaces are well supported.
+      </p>
+      <p>
+        Inline CSS and external stylesheets are supported.
+      </p>
+
+      <h3>Important SVG concepts</h3>
+      <p>
+        Raster effects are not supported, because they are not supported by Cairo.
+      </p>
+      <p>
+        Fonts are also managed by Cairo, known to be just a 'toy' about fonts. Pango
+        would be a much better choice, but it is a heavy dependency. Nevertheless,
+        fonts can be selected in PDF documents.
+      </p>
+      <p>
+        Animations are not supported.
+      </p>
+
+      <h3>Options for using SVG in Web pages</h3>
+      <p>
+        CairoSVG can generate standard Cairo surfaces that can be used in Cairo-based
+        web clients such as <a href="http://weasyprint.org/">WeasyPrint</a>.
+      </p>
+    </section>
+
+    <section>
+      <h2>Rendering Model</h2>
+
+      <h3>Introduction</h3>
+      <p>
+        CairoSVG generally follows the rendering model described by the specification.
+      </p>
+
+      <h3>The painters model</h3>
+      <p>
+        The painter model of Cairo, used by CairoSVG, is the same as the one from the
+        specification. This includes alpha blending.
+      </p>
+
+      <h3>Rendering Order</h3>
+      <p>
+        The elements are rendered in the order of the SVG document.
+      </p>
+
+      <h3>How groups are rendered</h3>
+      <p>
+        Opacity values of groups are applied to the rendered inner elements. Simple
+        masks, clips and filters are supported.
+      </p>
+
+      <h3>How elements are rendered</h3>
+      <p>
+        Opacity values of elements are applied. Simple masks, clips and filters are
+        supported.
+      </p>
+
+      <h3>Types of graphics elements</h3>
+
+      <h4>Painting shapes and text</h4>
+      <p>
+        Elements are filled and stroked. Filling and stroking support plain colors,
+        simple gradients and simple patterns, with or without opacity.
+      </p>
+      <h4>Painting raster images</h4>
+      <p>
+        Included raster images are supported by the
+        <a href="http://python-pillow.github.io/">Pillow</a> package.
+      </p>
+
+      <h3>Filtering painted regions</h3>
+      <p>
+        3 filter effects are supported:
+      </p>
+      <ul>
+        <li>feBlend,</li>
+        <li>feFlood,</li>
+        <li>feOffset.</li>
+      </ul>
+
+      <h3>Clipping, masking and object opacity</h3>
+      <p>
+        Path clipping and alpha masking are supported. Clip and overflow of new
+        viewports is not supported. Masks based on luminance are not supported.
+      </p>
+      <p>
+        Transparency, with simple alpha blending, is supported for semi-transparent
+        colors and opacity values.
+      </p>
+      <h3>Parent Compositing</h3>
+      <p>
+        Transparency for the parent document are supported as long as the output format
+        supports it. Semi-transparent PNGs can be generated.
+      </p>
+    </section>
+
+    <section>
+      <h2>Basic Data Types and Interfaces</h2>
+
+      <h3>Syntax</h3>
+      <p>
+        Thank you EBNF.
+      </p>
+
+      <h3>Basic data types</h3>
+      <p>
+        Angles are only supported when given in degrees, without explicit unit.
+      </p>
+      <p>
+        Colors are supported with <code>rgb()</code>, <code>rgba()</code>, <code>#RGB</code> and <code>#RRGGBB</code>
+        forms. Color keyword names are supported.
+      </p>
+      <p>
+        Frequencies are not supported.
+      </p>
+      <p>
+        Standard URI and IRI forms are supported, including fragment identifiers.
+      </p>
+      <p>
+        Numbers are supported, including exponents, integers and floats with the
+        negative values.
+      </p>
+      <p>
+        Lengths are supported, with <code>mm</code>, <code>cm</code>, <code>in</code>, <code>pt</code>, <code>pc</code>, <code>em</code>,
+        <code>ex</code> and <code>%</code> units.
+      </p>
+      <p>
+        Lists of various values are supported.
+      </p>
+      <p>
+        Times are not supported.
+      </p>
+
+      <h3>Real number precision</h3>
+      <p>
+        The real number precision is the same as the one of Python.
+      </p>
+
+      <h3>Recognized color keyword names</h3>
+      <p>
+        Color keyword names are supported.
+      </p>
+
+      <h3>Basic DOM interfaces</h3>
+      <p>
+        CairoSVG uses ElementTree internally, and has no real DOM interface.
+      </p>
+    </section>
+
+    <section>
+      <h2>Document Structure</h2>
+
+      <h3>Defining an SVG document fragment: the <code>svg</code> element</h3>
+      <p>
+        The <code>svg</code> tag is supported.
+      </p>
+
+      <h3>Grouping: the <code>g</code> element</h3>
+      <p>
+        The <code>g</code> tag is supported.
+      </p>
+
+      <h3>Defining content for reuse, and the <code>defs</code> element</h3>
+      <p>
+        The <code>defs</code> tag is supported for markers, gradients, patterns and paths reused
+        in the document.
+      </p>
+
+      <h3>The <code>desc</code> and <code>title</code> elements</h3>
+      <p>
+        The <code>desc</code> and <code>title</code> tag are not supported.
+      </p>
+
+      <h3>The <code>symbol</code> element</h3>
+      <p>
+        The <code>symbol</code> tag is not supported.
+      </p>
+
+      <h3>The <code>use</code> element</h3>
+      <p>
+        The <code>use</code> tag supports local and distant (i.e. available through HTTP)
+        external SVG files.
+      </p>
+
+      <h3>The <code>image</code> element</h3>
+      <p>
+        The <code>image</code> tag is supported by Pillow.
+      </p>
+
+      <h3>Conditional processing</h3>
+      <p>
+        Conditional processing is not supported.
+      </p>
+
+      <h3>Specifying whether external resources are required for proper rendering</h3>
+      <p>
+        The <code>externalResourcesRequired</code> attribute is not supported.
+      </p>
+
+      <h3>Common attributes</h3>
+      <p>
+        The <code>id</code> attribute is supported.
+      </p>
+      <p>
+        The <code>xml:base</code> attribute is supported for images.
+      </p>
+
+      <h3>DOM interfaces</h3>
+      <p>
+        The DOM interfaces are not supported.
+      </p>
+    </section>
+
+    <section>
+      <h2>Styling</h2>
+      <p>
+        Styling cannot be done with XSL. Inline and external CSS are basically
+        supported.
+      </p>
+      <p>
+        Here are some properties that can be used as XML attributes:
+      </p>
+      <p>
+        Font properties:
+      </p>
+      <ul>
+        <li><code>font</code>: not supported</li>
+        <li><code>font-family</code>: basically supported</li>
+        <li><code>font-size</code>: basically supported</li>
+        <li><code>font-size-adjust</code>: not supported</li>
+        <li><code>font-stretch</code>: not supported</li>
+        <li><code>font-style</code>: basically supported</li>
+        <li><code>font-variant</code>: not supported</li>
+        <li><code>font-weight</code>: basically supported</li>
+      </ul>
+
+      <p>
+        Text properties:
+      </p>
+      <ul>
+        <li><code>direction</code>: not supported</li>
+        <li><code>letter-spacing</code>: supported</li>
+        <li><code>text-decoration</code>: not supported</li>
+        <li><code>unicode-bidi</code>: not supported</li>
+        <li><code>word-spacing</code>: not supported</li>
+      </ul>
+
+      <p>
+        Other properties for visual media:
+      </p>
+      <ul>
+        <li><code>clip</code>: not supported</li>
+        <li><code>cursor</code>: not supported</li>
+        <li><code>display</code>: supported</li>
+        <li><code>overflow</code>: not supported</li>
+        <li><code>visibility</code>: supported</li>
+      </ul>
+
+      <p>
+        Clipping, Masking and Compositing properties:
+      </p>
+      <ul>
+        <li><code>clip-path</code>: supported</li>
+        <li><code>clip-rule</code>: supported</li>
+        <li><code>mask</code>: basically supported</li>
+        <li><code>opacity</code>: supported</li>
+      </ul>
+
+      <p>
+        Filter Effects properties:
+      </p>
+      <ul>
+        <li><code>enable-background</code>: not supported</li>
+        <li><code>filter</code>: feBlend, feFlood and feOffset supported</li>
+        <li><code>flood-color</code>: not supported</li>
+        <li><code>flood-opacity</code>: not supported</li>
+        <li><code>lighting-color</code>: not supported</li>
+      </ul>
+
+      <p>
+        Gradient properties:
+      </p>
+      <ul>
+        <li><code>stop-color</code>: supported</li>
+        <li><code>stop-opacity</code>: supported</li>
+      </ul>
+
+      <p>
+        Interactivity properties:
+      </p>
+      <ul>
+        <li><code>pointer-events</code>: not supported</li>
+      </ul>
+
+      <p>
+        Color and Painting properties:
+      </p>
+      <ul>
+        <li><code>color-interpolation</code>: not supported</li>
+        <li><code>color-interpolation-filters</code>: not supported</li>
+        <li><code>color-profile</code>: not supported</li>
+        <li><code>color-rendering</code>: not supported</li>
+        <li><code>fill</code>: supported</li>
+        <li><code>fill-opacity</code>: supported</li>
+        <li><code>fill-rule</code>: supported</li>
+        <li><code>image-rendering</code>: supported</li>
+        <li><code>marker</code>: basically supported</li>
+        <li><code>marker-end</code>: basically supported</li>
+        <li><code>marker-mid</code>: basically supported</li>
+        <li><code>marker-start</code>: basically supported</li>
+        <li><code>shape-rendering</code>: supported</li>
+        <li><code>stroke</code>: supported</li>
+        <li><code>stroke-dasharray</code>: supported</li>
+        <li><code>stroke-dashoffset</code>: supported</li>
+        <li><code>stroke-linecap</code>: supported</li>
+        <li><code>stroke-linejoin</code>: supported</li>
+        <li><code>stroke-miterlimit</code>: supported</li>
+        <li><code>stroke-opacity</code>: supported</li>
+        <li><code>stroke-width</code>: supported</li>
+        <li><code>text-rendering</code>: supported</li>
+      </ul>
+
+      <p>
+        Text properties:
+      </p>
+      <ul>
+        <li><code>alignment-baseline</code>: basically supported</li>
+        <li><code>baseline-shift</code>: not supported</li>
+        <li><code>dominant-baseline</code>: not supported</li>
+        <li><code>glyph-orientation-horizontal</code>: not supported</li>
+        <li><code>glyph-orientation-vertical</code>: not supported</li>
+        <li><code>kerning</code>: not supported</li>
+        <li><code>text-anchor</code>: supported</li>
+        <li><code>writing-mode</code>: not supported</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>Coordinate Systems, Transformations and Units</h2>
+
+      <h3>Introduction</h3>
+      <p>
+        CairoSVG renders its output on finite rectangular regions called viewport in
+        the W3 recommendation, and Cairo surfaces in the application.
+      </p>
+      <p>
+        The viewport size must be given in the tag, as no negotiation process can be
+        realized with the parent surface.
+      </p>
+      <p>
+        The coordinates transformations are correctly handled by CairoSVG, including
+        nested transformations. Most of the transformations applied to external
+        elements, including the ones in the gradients and the patterns, are supported.
+      </p>
+
+      <h3>The initial viewport</h3>
+      <p>
+        As the pages are not embedded, no negotiation process is possible when trying
+        to determine the pages sizes.
+      </p>
+
+      <h3>The initial coordinate system</h3>
+      <p>
+        CairoSVG follows the recommendation about the initial coordinate system.
+      </p>
+
+      <h3>Coordinate system transformations</h3>
+      <p>
+        The coordinate system transformation given by the <code>viewBox</code> is correctly
+        managed by CairoSVG. Rotations, translations and skews are correctly managed.
+      </p>
+
+      <h3>Nested transformations</h3>
+      <p>
+        Transformations can be nested in CairoSVG.
+      </p>
+
+      <h3>The <code>transform</code> attribute</h3>
+      <p>
+        The <code>transform</code> attribute parses and applies the <code>matrix</code>, <code>translate</code>,
+        <code>scale</code>, <code>rotate</code>, <code>skewX</code> and <code>skewY</code> operations.
+      </p>
+
+      <h3>The <code>viewBox</code> attribute</h3>
+      <p>
+        The <code>viewBox</code> attribute is supported.
+      </p>
+
+      <h3>The <code>preserveAspectRatio</code> attribute</h3>
+      <p>
+        The <code>preserveAspectRatio</code> attribute is supported for <code>svg</code> elements, and
+        not supported the other elements.
+      </p>
+
+      <h3>Establishing a new viewport</h3>
+      <p>
+        Only the <code>svg</code> element establishes a new viewport in CairoSVG.
+      </p>
+
+      <h3>Units</h3>
+      <p>
+        <code>mm</code>, <code>cm</code>, <code>in</code>, <code>pt</code>, <code>pc</code>, <code>em</code>, <code>ex</code> and percentages units
+        are supported.
+      </p>
+
+      <h3>Object bounding box units</h3>
+      <p>
+        The <code>objectBoundingBox</code> attribute is not supported.
+      </p>
+
+      <h3>Intrinsic sizing properties of the viewport of SVG content</h3>
+      <p>
+        When the <code>viewBox</code> attribute is set to <code>none</code> and no <code>width</code> or
+        <code>height</code> is given, the intrinsic sizing properties of the viewport is not
+        set, and the behaviour of CairoSVG is undetermined.
+      </p>
+
+      <h3>Geographic coordinate systems</h3>
+      <p>
+        No geographic coordinate system is managed in CairoSVG.
+      </p>
+
+      <h3>The <code>svg:transform</code> attribute</h3>
+      <p>
+        The <code>transform</code> attribute is correctly handled by CairoSVG.
+      </p>
+
+      <h3>DOM interfaces</h3>
+      <p>
+        The DOM interfaces are not supported.
+      </p>
+    </section>
+
+    <section>
+      <h2>Paths</h2>
+
+      <h3>Introduction</h3>
+      <p>
+        Paths are supported, including subpaths.
+      </p>
+
+      <h3>The <code>path</code> element</h3>
+      <p>
+        The main path attributes are supported.
+      </p>
+
+      <h3>Path data</h3>
+      <p>
+        The <code>moveto</code>, <code>closepath</code>, <code>lineto</code>, <code>curveto</code> quadratic Bézier,
+        <code>curveto</code> and <code>arcto</code> commands are supported.
+      </p>
+
+      <h3>Distance along a path</h3>
+      <p>
+        Distance is calculated for text on a path.
+      </p>
+
+      <h3>DOM interfaces</h3>
+      <p>
+        The DOM interfaces are not supported.
+      </p>
+    </section>
+
+    <section>
+      <h2>Basic Shapes</h2>
+
+      <h3>Introduction</h3>
+      <p>
+        Basic shapes (rectangles, circles, ellipses, lines, polylines and polygons) are
+        supported.
+      </p>
+
+      <h3>The <code>rect</code> element</h3>
+      <p>
+        Rectangles, including rounded corners, are supported.
+      </p>
+
+      <h3>The <code>circle</code> element</h3>
+      <p>
+        Circles are supported.
+      </p>
+
+      <h3>The <code>ellipse</code> element</h3>
+      <p>
+        Ellipses are supported.
+      </p>
+
+      <h3>The <code>line</code> element</h3>
+      <p>
+        Lines are supported.
+      </p>
+
+      <h3>The <code>polyline</code> element</h3>
+      <p>
+        Polylines are supported.
+      </p>
+
+      <h3>The <code>polygon</code> element</h3>
+      <p>
+        Polygons are supported.
+      </p>
+
+      <h3>DOM interfaces</h3>
+      <p>
+        The DOM interfaces are not supported.
+      </p>
+    </section>
+
+    <section>
+      <h2>Text</h2>
+
+      <h3>Introduction</h3>
+      <p>
+        The main features of text rendering are supported. The <code>text</code> and <code>tspan</code>
+        tags are supported.
+      </p>
+
+      <h3>Characters and their corresponding glyphs</h3>
+      <p>
+        Characters are rendered by Cairo, text rendering relies on its simple rendering
+        engine. There should be no ligatures, composite characters or glyph
+        supstitutions.
+      </p>
+
+      <h3>Fonts, font tables and baselines</h3>
+      <p>
+        There's no real baseline management with Cairo. The really simple vertical
+        management doesn't rely on the baseline.
+      </p>
+
+      <h3>The <code>text</code> element</h3>
+      <p>
+        The <code>text</code> element is supported, including its <code>rotate</code> attribute.
+      </p>
+
+      <h3>The <code>tspan</code> element</h3>
+      <p>
+        The <code>tspan</code> element is supported, including its <code>rotate</code> attribute.
+      </p>
+
+      <h3>The <code>tref</code> element</h3>
+      <p>
+        The <code>tref</code> element is supported.
+      </p>
+
+      <h3>Text layout</h3>
+      <p>
+        Simple text layout is managed for latin scripts, but not for bidirectional and
+        vertical scripts.
+      </p>
+
+      <h3>Text rendering order</h3>
+      <p>
+        The glyphs are not rendered independently.
+      </p>
+
+      <h3>Alignment properties</h3>
+      <p>
+        Horizontal text alignment is supported for latin scripts.
+      </p>
+      <p>
+        Vertical text alignment is basically supported, but does no rely on the
+        baseline and is only capable of top, middle or bottom alignment.
+      </p>
+
+      <h3>Font selection properties</h3>
+      <p>
+        The <code>font-family</code>, <code>font-size</code>, <code>font-style</code> and <code>font-weight</code> are
+        basically supported, and should work as expected for common cases. The other
+        attributes, including the <code>font</code> shorthand, are not supported.
+      </p>
+
+      <h3>Spacing properties</h3>
+      <p>
+        The spacing properties are not supported.
+      </p>
+
+      <h3>Text decoration</h3>
+      <p>
+        Text decoration is not supported.
+      </p>
+
+      <h3>Text on a path</h3>
+      <p>
+        Text on a path is supported, including the <code>startOffset</code> attribute.
+      </p>
+
+      <h3>Alternate glyphs</h3>
+      <p>
+        Alternate glyphs are not supported.
+      </p>
+
+      <h3>White space handling</h3>
+      <p>
+        White space are correctly handled and follow the rules given by the
+        <code>xml:space</code> attribute.
+      </p>
+
+      <h3>Text selection and clipboard operations</h3>
+      <p>
+        Text selection is possible for PDF documents generated by CairoSVG, when the
+        text is rendered with no extra effects including stroke and transformations.
+      </p>
+
+      <h3>DOM interfaces</h3>
+      <p>
+        The DOM interfaces are not supported.
+      </p>
+    </section>
+
+    <section>
+      <h2>Painting: Filling, Stroking and Marker Symbols</h2>
+
+      <h3>Introduction</h3>
+      <p>
+        Filling and stroking operations are supported for paths, texts and basic
+        shapes. Markers are supported for paths, polylines, polygons and lines.
+      </p>
+
+      <h3>Specifying paint</h3>
+      <p>
+        Painting values are supported, with no ICC support. Gradients ant patterns are
+        supported.
+      </p>
+
+      <h3>Fill properties</h3>
+      <p>
+        Filling operations are supported, including the <code>fill-rule</code> property.
+      </p>
+
+      <h3>Stroke properties</h3>
+      <p>
+        Stroking operations are supported, including all the <code>stroke-*</code> properties.
+      </p>
+
+      <h3>Controlling visibility</h3>
+      <p>
+        The <code>display</code> and <code>visibility</code> properties are supported.
+      </p>
+
+      <h3>Markers</h3>
+      <p>
+        Simple markers are supported, including the <code>marker-*</code> and <code>orient</code>
+        attributes. Clipping thanks to the <code>overflow</code> property is not supported.
+      </p>
+
+      <h3>Rendering properties</h3>
+      <p>
+        Color interpolation and rendering properties are not supported. Shape, text and
+        image rendering options are supported.
+      </p>
+
+      <h3>Inheritance of painting properties</h3>
+      <p>
+        Painting properties are supported.
+      </p>
+
+      <h3>DOM interfaces</h3>
+      <p>
+        The DOM interfaces are not supported.
+      </p>
+    </section>
+
+    <section>
+      <h2>Color</h2>
+
+      <h3>Introduction</h3>
+      <p>
+        CairoSVG handles the RGB part of this module.
+      </p>
+
+      <h3>The <code>color</code> property</h3>
+      <p>
+        The property as defined by the CSS2 specification is correctly handled.
+      </p>
+
+      <h3>Color profile descriptions</h3>
+      <p>
+        Color profiles are not handled.
+      </p>
+
+      <h3>DOM interfaces</h3>
+      <p>
+        The DOM interfaces are not supported.
+      </p>
+    </section>
+
+    <section>
+      <h2>Gradients and Patterns</h2>
+
+      <h3>Introduction</h3>
+      <p>
+        Gradients are generally correctly handled whereas patterns are poorly handled.
+      </p>
+
+      <h3>Gradients</h3>
+      <p>
+        Gradients are correctly handled, as long as Cairo can handle them. Some little
+        details may not be rendered correctly, but you can rely on most of the
+        generally used features.
+      </p>
+
+      <h3>Patterns</h3>
+      <p>
+        Patterns are poorly handled. Naive pattens are rendered, but simple features
+        such as the <code>viewBox</code> property are ignored.
+      </p>
+
+      <h3>DOM interfaces</h3>
+      <p>
+        The DOM interfaces are not supported.
+      </p>
+    </section>
+
+    <section>
+      <h2>Clipping, Masking and Compositing</h2>
+
+      <h3>Introduction</h3>
+      <p>
+        Some of the clipping and masking features are handled. Simple alpha compositing
+        and opacity are partially supported,
+      </p>
+
+      <h3>Simple alpha compositing</h3>
+      <p>
+        Alpha compositing is supported in Cairo, but <code>color-interpolation</code> and
+        <code>color-rendering</code> properties are ignored.
+      </p>
+
+      <h3>Clipping paths</h3>
+      <p>
+        Path clipping is handled, but new viewports are not clipped.
+      </p>
+
+      <h3>Masking</h3>
+      <p>
+        Masking is handled with alpha-based masks, but not with luminance-based ones.
+      </p>
+
+      <h3>Opacity</h3>
+      <p>
+        The different <code>*-opacity</code> parameters are correctly handled.
+      </p>
+
+      <h3>DOM interfaces</h3>
+      <p>
+        The DOM interfaces are not supported.
+      </p>
+    </section>
+
+    <section>
+      <h2>Filter Effects</h2>
+      <p>
+        3 filter effects are supported:
+      </p>
+      <ul>
+        <li>feBlend,</li>
+        <li>feFlood,</li>
+        <li>feOffset.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>Interactivity</h2>
+      <p>
+        No interactivity features are handled in CairoSVG.
+      </p>
+    </section>
+
+    <section>
+      <h2>Linking</h2>
+      <p>
+        Linking is not handled.
+      </p>
+    </section>
+
+    <section>
+      <h2>Scripting</h2>
+      <p>
+        Scripting is not handled.
+      </p>
+    </section>
+
+    <section>
+      <h2>Animation</h2>
+      <p>
+        Animations are not handled.
+      </p>
+    </section>
+
+    <section>
+      <h2>Fonts</h2>
+
+      <h3>Introduction</h3>
+      <p>
+        Simple font features, as described by the CSS2 specification, are handled, but
+        Cairo has a poor support of complex features about fonts.
+      </p>
+      <p>
+        SVG fonts are not handled at all.
+      </p>
+
+      <h3>Overview of SVG fonts</h3>
+      <p>
+        SVG fonts are not handled.
+      </p>
+
+      <h3>The <code>font</code> element</h3>
+      <p>
+        The <code>font</code> element is ignored.
+      </p>
+
+      <h3>The <code>glyph</code> element</h3>
+      <p>
+        The <code>glyph</code> element is ignored.
+      </p>
+
+      <h3>The <code>missing-glyph</code> element</h3>
+      <p>
+        The <code>missing-glyph</code> element is ignored.
+      </p>
+
+      <h3>Glyph selection rules</h3>
+      <p>
+        Glyphs are not handled.
+      </p>
+
+      <h3>The <code>hkern</code> and <code>vkern</code> elements</h3>
+      <p>
+        The <code>hkern</code> and <code>vkern</code> elements are ignored.
+      </p>
+
+      <h3>Describing a font</h3>
+      <p>
+        Fonts, as defined by CSS2, are naively handled. Nevertheless, there is no real
+        strategy to choose a font from its name, CairoSVG relies on Cairo for this
+        choice.
+      </p>
+
+      <h3>DOM interfaces</h3>
+      <p>
+        The DOM interfaces are not supported.
+      </p>
+    </section>
+
+    <section>
+      <h2>Metadata</h2>
+      <p>
+        Metadata are ignored.
+      </p>
+    </section>
+
+    <footer>
+      <ul>
+        <li><a href="https://www.courtbouillon.org">A CourtBouillon Project</a></li>
+        <li><a href="https://github.com/Kozea/CairoSVG">Fork me on GitHub</a></li>
+      </ul>
+    </footer>
+  </body>
+</html>
