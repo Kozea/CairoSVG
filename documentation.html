@@ -340,6 +340,143 @@ output = cairosvg.svg2ps(
         static environment, they are not and will not be implemented.
       </p>
     </section>
+
+    <section id="security">
+      <h2>Security</h2>
+      <p>
+        This section has been inspired by WeasyPrint’s documentation.
+      </p>
+      <p>
+        When used with untrusted SVG, CairoSVG can meet security
+        problems. You will need extra configuration in your Python
+        application to avoid high memory use, endless renderings or
+        local files leaks.
+      </p>
+      <p>
+        As for any service dealing with untrusted data, you should at
+        least follow basic security rules with CairoSVG: don’t launch
+        the service as root, launch it as a user with limited access
+        to filesystem, network and memory. Using a container can also
+        be a simple way to limit the possibilities given to an
+        attacker in case of security breach.
+      </p>
+
+      <h3 id="long-renderings">Long Renderings</h3>
+      <p>
+        CairoSVG is pretty slow and can take a long time to render
+        long documents or specially crafted SVG files.
+      </p>
+      <p>
+        When CairoSVG used on a server with SVG files from untrusted
+        sources, this problem can lead to very long time renderings,
+        with processes with high CPU and memory use. Even small
+        documents may lead to really long rendering times, restricting
+        SVG document size is not enough.
+      </p>
+      <p>
+        If you use CairoSVG on a server with SVG samples coming from
+        untrusted users, you should:
+      </p>
+      <ul>
+        <li>limit rendering time and memory use of your process, for example using <code>evil-reload-on-as</code> and <code>harakiri</code> options if you use uWSGI,</li>
+        <li>limit memory use at the OS level, for example with ulimit on Linux,</li>
+        <li>automatically kill the process when it uses too much memory or when the rendering time is too high, by regularly launching a script to do so if no better option is available,</li>
+        <li>truncate and sanitize HTML and CSS input to avoid very long documents and access to external URLs.</li>
+      </ul>
+
+      <h3>Infinite Requests</h3>
+      <p>
+        CairoSVG can reach files on the network, for example using <code>https://</code>
+        URIs. For various reasons, HTTP requests may take a long time and lead
+        to problems similar to Long Renderings.
+      </p>
+      <p>
+        If you use CairoSVG on a server with SVG samples
+        coming from untrusted users, or need to reach network
+        resources, you should:
+      </p>
+      <ul>
+        <li>follow solutions listed in <a href="#long-renderings">Long Renderings</a>.</li>
+      </ul>
+
+      <h3>Infinite Loops</h3>
+      <p>
+        CairoSVG has been hit by a large number of bugs, including
+        infinite loops. Specially crafted SVG files can quite
+        easily lead to infinite loops and infinite rendering times.
+      </p>
+      <p>
+        If you use CairoSVG on a server with SVG samples coming from
+        untrusted users, you should:
+      </p>
+      <ul>
+        <li>follow solutions listed in <a href="#long-renderings">Long Renderings</a>.</li>
+      </ul>
+
+      <h3>Huge Values</h3>
+      <p>
+        CairoSVG doesn’t restrict integer and float values used in
+        SVG. Using huge values for some properties can lead to various
+        problems, including infinite rendering times, high memory use
+        and crashes.
+      </p>
+      <p>
+        This problem is really hard to avoid. Even parsing SVG
+        and searching for huge values is not enough, as it
+        is quite easy to trick pre-processors using relative units
+        (<code>em</code> and <code>%</code> for example).
+      </p>
+      <p>
+        If you use CairoSVG on a server with SVG samples coming from
+        untrusted users, you should:
+      </p>
+      <ul>
+        <li>follow solutions listed in <a href="#long-renderings">Long Renderings</a>.</li>
+      </ul>
+
+      <h3>Access to Local Files</h3>
+      <p>
+        CairoSVG can reach files on the local filesystem using <code>file://</code>
+        URIs. These files can be shown in img or embed tags for
+        example.
+      </p>
+      <p>
+        When CairoSVG used on a server with SVG files from
+        untrusted sources, this feature may be used to know if files
+        are present on the server filesystem, and to embed them in
+        generated documents.
+      </p>
+      <p>
+        Unix-like systems also have special local files with infinite
+        size, like <code>/dev/urandom</code>. Referencing these files in SVG files
+        obviously lead to infinite time renderings.
+      </p>
+      <p>
+        If you use CairoSVG on a server with SVGsamples coming from
+        untrusted users, you should:
+      </p>
+      <ul>
+        <li>restrict your process access to trusted files using sandboxing solutions,</li>
+        <li>use a custom URL fetcher that doesn’t allow <code>file://</code> URLs or filters access depending on given paths.</li>
+        <li>follow solutions listed in <a href="#long-renderings">Long Renderings</a>.</li>
+      </ul>
+
+      <h3>System Information Leaks</h3>
+      <p>
+        CairoSVG relies on many libraries that can leak hardware and
+        software information. Even when this information looks
+        useless, it can be used by attackers to exploit other security
+        breaches.
+      </p>
+      <p>
+        Leaks can include (but are not restricted to):
+      </p>
+      <ul>
+        <li>locally installed fonts (using <code>font-family</code> and <code>@font-face</code>),</li>
+        <li>network configuration (IPv4 and IPv6 support, IP addressing, firewall configuration, using <code>https://</code> URIs and tracking time used to render documents),</li>
+        <li>Python, Cairo and other libraries versions (implementation details lead to different renderings).</li>
+      </ul>
+    </section>
     </main>
 
     <footer>
