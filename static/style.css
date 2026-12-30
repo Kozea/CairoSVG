@@ -1,0 +1,150 @@
+/* Fonts */
+
+@font-face {
+  font-family: ClarityCity;
+  font-weight: 400;
+  src: local("ClarityCity Regular"), local("ClarityCity-Regular"), url(fonts/ClarityCity-Regular.woff2);
+}
+
+@font-face {
+  font-family: ClarityCity;
+  font-weight: 600;
+  src: local("ClarityCity SemiBold"), local("ClarityCity-SemiBold"), url(fonts/ClarityCity-SemiBold.woff2);
+}
+
+@font-face {
+  font-family: ClarityCity;
+  font-weight: 800;
+  src: local("ClarityCity ExtraBold"), local("ClarityCity-ExtraBold"), url(fonts/ClarityCity-ExtraBold.woff2);
+}
+
+@font-face {
+  font-family: Inconsolata;
+  src: local("Inconsolata"), url(fonts/Inconsolata-Regular.woff2);
+}
+
+
+/* Colors */
+
+:root {
+  --black: #210908;
+  --darkgray: #7f7f7f;
+  --gray: #c5c5c5;
+  --lightgray: #e3e3e3;
+  --red: #e8403a;
+  --blue: #66a3fb;
+  --white: white;
+}
+
+
+/* Style */
+
+html {
+  accent-color: var(--red);
+  color: var(--black);
+  font: 14pt/1.5 ClarityCity;
+}
+
+body {
+  margin: 0;
+}
+
+main {
+  margin: 0 auto 2rem auto;
+  width: 80ch;
+}
+
+a {
+  color: var(--red);
+
+  &:hover {
+    text-decoration: none;
+  }
+}
+
+h1, h2, h3, h4 {
+  letter-spacing: -0.02em;
+}
+
+h2 {
+  margin-top: 1.5em;
+}
+
+h2, h3, h4 {
+  font-weight: 600;
+  margin-bottom: 0.25em;
+
+  + * {
+    margin-top: 0;
+  }
+}
+
+strong {
+  font-weight: 600;
+}
+
+
+/* Header and Footer */
+
+nav, footer {
+  ul {
+    list-style: none;
+    margin: 0 auto;
+    padding: 1em 0;
+    width: 80ch;
+
+    li {
+      display: inline-block;
+      margin-right: 2em;
+    }
+  }
+}
+
+header {
+  background: linear-gradient(to bottom right, var(--blue), transparent),url(circle.svg);
+  background-size: cover;
+  padding: 5rem 0;
+  text-align: center;
+  
+  h1 {
+    font-size: 3rem;
+    margin-bottom: 0;
+    
+    + p {
+      margin-top: 0.75em;
+    }
+  }
+}
+
+footer {
+  background: url(circle.svg);
+  background-size: cover;
+  padding: 2rem 0;
+}
+
+
+/* Code */
+
+code {
+  background: var(--lightgray);
+  font-family: Inconsolata;
+  padding: 0.1em;
+}
+
+pre {
+  background: var(--black);
+  color: var(--gray);
+  padding: 0.5em 1em;
+
+  code {
+    background: initial;
+    padding: initial;
+  }
+}
+
+h3 {
+  code {
+    background: initial;
+    padding: initial;
+  }
+}

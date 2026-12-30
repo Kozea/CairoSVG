@@ -17,6 +17,7 @@
       <p>Convert your SVG files to PDF and PNG.</p>
     </header>
 
+    <main>
     <section>
       <h2>What is CairoSVG?</h2>
       <p>
@@ -82,37 +83,37 @@
       <p>
         Here is the simple CairoSVG command line usage:
       </p>
-      <pre><code>    $ cairosvg --help
-    usage: cairosvg [-h] [-v] [-f {pdf,png,ps,svg}] [-d DPI] [-W WIDTH]
-                    [-H HEIGHT] [-s SCALE] [-u] [--output-width OUTPUT_WIDTH]
-                    [--output-height OUTPUT_HEIGHT] [-o OUTPUT]
-                    input
+      <pre><code>$ cairosvg --help
+usage: cairosvg [-h] [-v] [-f {pdf,png,ps,svg}] [-d DPI] [-W WIDTH]
+                [-H HEIGHT] [-s SCALE] [-u] [--output-width OUTPUT_WIDTH]
+                [--output-height OUTPUT_HEIGHT] [-o OUTPUT]
+                input
 
-    Convert SVG files to other formats
+Convert SVG files to other formats
 
-    positional arguments:
-      input                 input filename or URL
+positional arguments:
+  input                 input filename or URL
 
-    optional arguments:
-      -h, --help            show this help message and exit
-      -v, --version         show program's version number and exit
-      -f {pdf,png,ps,svg}, --format {pdf,png,ps,svg}
-                            output format
-      -d DPI, --dpi DPI     ratio between 1 inch and 1 pixel
-      -W WIDTH, --width WIDTH
-                            width of the parent container in pixels
-      -H HEIGHT, --height HEIGHT
-                            height of the parent container in pixels
-      -s SCALE, --scale SCALE
-                            output scaling factor
-      -u, --unsafe          resolve XML entities and allow very large files
-                            (WARNING: vulnerable to XXE attacks and various DoS)
-      --output-width OUTPUT_WIDTH
-                            desired output width in pixels
-      --output-height OUTPUT_HEIGHT
-                            desired output height in pixels
-      -o OUTPUT, --output OUTPUT
-                            output filename</code></pre>
+optional arguments:
+  -h, --help            show this help message and exit
+  -v, --version         show program's version number and exit
+  -f {pdf,png,ps,svg}, --format {pdf,png,ps,svg}
+                        output format
+  -d DPI, --dpi DPI     ratio between 1 inch and 1 pixel
+  -W WIDTH, --width WIDTH
+                        width of the parent container in pixels
+  -H HEIGHT, --height HEIGHT
+                        height of the parent container in pixels
+  -s SCALE, --scale SCALE
+                        output scaling factor
+  -u, --unsafe          resolve XML entities and allow very large files
+                        (WARNING: vulnerable to XXE attacks and various DoS)
+  --output-width OUTPUT_WIDTH
+                        desired output width in pixels
+  --output-height OUTPUT_HEIGHT
+                        desired output height in pixels
+  -o OUTPUT, --output OUTPUT
+                        output filename</code></pre>
       <p>
         Supported output formats are <strong>pdf</strong>,
         <strong>ps</strong>, <strong>png</strong> and <strong>svg</strong>
@@ -339,6 +340,7 @@ output = cairosvg.svg2ps(
         static environment, they are not and will not be implemented.
       </p>
     </section>
+    </main>
 
     <footer>
       <ul>
