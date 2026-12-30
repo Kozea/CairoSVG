@@ -1,0 +1,488 @@
+<html lang="en">
+  <head>
+    <title>CairoSVG</title>
+    <meta charset="utf-8">
+    <meta name="description" content="Convert your SVG files to PDF and PNG.">
+    <link href="static/style.css" rel="stylesheet">
+  </head>
+  <body>
+    <nav>
+      <ul>
+        <li><a href="index.html">Home</a></li>
+        <li><a href="documentation.html">Documentation</a></li>
+      </ul>
+    </nav>
+    <header>
+      <h1>CairoSVG — Documentation</h1>
+      <p>Convert your SVG files to PDF and PNG.</p>
+    </header>
+
+    <main>
+    <section>
+      <h2>What is CairoSVG?</h2>
+      <p>
+        CairoSVG is a <strong><a href="http://www.w3.org/TR/SVG/">SVG 1.1</a>
+        to PNG, PDF, PS</strong> and SVG converter. It
+        provides both a <strong>command-line interface</strong> and
+        <strong>Python 3.10+</strong> library, for Unix-like operating
+        systems (at least <strong>Linux</strong> and
+        <strong>macOS</strong>) and <strong>Windows</strong>. It is a
+        free software, distributed under <strong>LGPLv3</strong>.
+      </p>
+      <p>
+        CairoSVG is written in Python and based on the famous 2D
+        graphics library called <a href="http://cairographics.org/">Cairo</a>.
+        It is tested on SVG samples coming from the
+        <a href="http://www.w3.org/Graphics/SVG/WG/wiki/Test_Suite_Overview">W3C test suite</a>.
+        It also relies on
+        <a href="https://doc.courtbouillon.org/tinycss2">tinycss2</a> plus
+        <a href="https://doc.courtbouillon.org/cssselect2">cssselect2</a> to
+        apply CSS, and on
+        <a href="https://pypi.python.org/pypi/defusedxml">defusedxml</a> to
+        detect unsafe SVG files. Embedded raster images are handled by
+        <a href="http://python-imaging.github.io/">Pillow</a>.
+      </p>
+    </section>
+
+    <section>
+      <h2>How to use CairoSVG?</h2>
+
+      <h3 id="installation">Installation</h3>
+      <p>
+        CairoSVG is available on <a href="https://pypi.python.org/pypi/CairoSVG">PyPI</a>,
+        you can install it with pip:
+      </p>
+      <pre><code>$ pip3 install cairosvg</code></pre>
+      <p>
+        The current version of CairoSVG requires at least Python 3.10, it doesn't work
+        with Python 2.x. Older versions of CairoSVG (1.x) work with Python 2.x, but
+        they're not supported anymore.
+      </p>
+      <p>
+        CairoSVG and its dependencies may require additional tools during the
+        installation: a compiler, Python headers, Cairo, and FFI headers. These
+        tools have different names depending on the OS you are using, but:
+      </p>
+      <ul>
+        <li>
+          on Windows, you'll have to install Cairo (with
+          <a href="https://github.com/tschoonj/GTK-for-Windows-Runtime-Environment-Installer">GTK</a>
+          for example) and Visual C++ compiler for Python;
+        </li>
+        <li>
+          on macOS, you'll have to install <code>cairo</code> and <code>libffi</code>
+          (with <a href="https://brew.sh/">Homebrew</a> for example);
+        </li>
+        <li>
+          on Linux, you'll have to install the <code>cairo</code>, <code>python3-dev</code>
+          and <code>libffi-dev</code> packages (names may vary for your distribution).
+        </li>
+      </ul>
+
+      <h3>Command line</h3>
+      <p>
+        Here is the simple CairoSVG command line usage:
+      </p>
+      <pre><code>$ cairosvg --help
+usage: cairosvg [-h] [-v] [-f {pdf,png,ps,svg}] [-d DPI] [-W WIDTH]
+                [-H HEIGHT] [-s SCALE] [-u] [--output-width OUTPUT_WIDTH]
+                [--output-height OUTPUT_HEIGHT] [-o OUTPUT]
+                input
+
+Convert SVG files to other formats
+
+positional arguments:
+  input                 input filename or URL
+
+optional arguments:
+  -h, --help            show this help message and exit
+  -v, --version         show program's version number and exit
+  -f {pdf,png,ps,svg}, --format {pdf,png,ps,svg}
+                        output format
+  -d DPI, --dpi DPI     ratio between 1 inch and 1 pixel
+  -W WIDTH, --width WIDTH
+                        width of the parent container in pixels
+  -H HEIGHT, --height HEIGHT
+                        height of the parent container in pixels
+  -s SCALE, --scale SCALE
+                        output scaling factor
+  -u, --unsafe          resolve XML entities and allow very large files
+                        (WARNING: vulnerable to XXE attacks and various DoS)
+  --output-width OUTPUT_WIDTH
+                        desired output width in pixels
+  --output-height OUTPUT_HEIGHT
+                        desired output height in pixels
+  -o OUTPUT, --output OUTPUT
+                        output filename</code></pre>
+      <p>
+        Supported output formats are <strong>pdf</strong>,
+        <strong>ps</strong>, <strong>png</strong> and <strong>svg</strong>
+        (default is <strong>pdf</strong>). The default
+        <strong>output</strong> is the standard output. If an output
+        filename is given, the format is automatically chosen according to
+        the extension.
+      </p>
+      <p>
+        The <code>dpi</code> options sets the ratio between pixels and
+        real-life units such as millimeters and inches (as explained in
+        the <a href="http://www.w3.org/TR/SVG11/coords.html">specification</a>).
+      </p>
+      <p>
+        The <code>width</code> and <code>height</code> options can
+        be given to set the container size, for SVG files whose width and
+        height are using percentages.
+      </p>
+      <p>
+        Moreover, if <code>-</code> is used as filename, CairoSVG
+        reads the SVG string from the standard input.
+      </p>
+
+      <h3>Python</h3>
+      <p>
+        CairoSVG provides a module for Python 3.10+.
+      </p>
+      <p>
+        The <code>cairosvg</code> module offers 4 functions:
+      </p>
+      <ul>
+        <li><code>svg2pdf</code>,</li>
+        <li><code>svg2png</code>,</li>
+        <li><code>svg2ps</code>, and</li>
+        <li><code>svg2svg</code>.</li>
+      </ul>
+      <p>
+        These functions expect one of these named parameters:
+      </p>
+      <ul>
+        <li><code>url</code>, an URL or a filename, or</li>
+        <li><code>file_obj</code>, a file-like object, or</li>
+        <li><code>bytestring</code>, a byte string containing SVG.</li>
+      </ul>
+
+      <p>
+        They can also receive these optional parameters corresponding to the
+        command-line options:
+      </p>
+      <ul>
+        <li><code>parent_width</code>,</li>
+        <li><code>parent_height</code>,</li>
+        <li><code>dpi</code>,</li>
+        <li><code>scale</code>,</li>
+        <li><code>unsafe</code>,</li>
+        <li><code>output_width</code>, and</li>
+        <li><code>output_height</code>.</li>
+      </ul>
+      <p>
+        If the <code>write_to</code> argument is provided (filename or
+        file-like object), the output is written there. Otherwise, the
+        function returns a byte string.
+      </p>
+      <p>
+        For example:
+      </p>
+      <pre><code>cairosvg.svg2png(
+    url="/path/to/input.svg", write_to="/tmp/output.png")
+
+cairosvg.svg2pdf(
+    file_obj=open("/path/to/input.svg", "rb"), write_to="/tmp/output.pdf")
+
+output = cairosvg.svg2ps(
+    bytestring=open("/path/to/input.svg").read().encode('utf-8'))</code></pre>
+    </section>
+
+    <section>
+      <h2>How good is CairoSVG at following the specification?</h2>
+      <p>
+        CairoSVG is generally good at supporting the widely used
+        features of the SVG specification, and you'll find here some
+        general information and tips about that. If you're interested
+        in an exhaustive list of the supported features, you'll find a
+        full list on <a href="svg_support.html">the SVG 1.1 support
+        page</a>, whose sections are the same as the ones of the
+        specification.
+      </p>
+
+      <h3>Philosophy</h3>
+      <p>
+        CairoSVG is designed to parse well-formed SVG files, and draw them on a
+        <a href="http://cairographics.org/">Cairo</a> surface. Cairo is then able to export them
+        to PDF, PS, PNG, and even SVG files.
+      </p>
+      <p>
+        The software tries to focus on "real-life features". It's not
+        known to be good at handling erratic SVG files, with for
+        example unknown syntaxes or unavailable external resources.
+      </p>
+      <p>
+        CairoSVG is pretty small, and quite fast once the Python interpreter is
+        launched. When <a href="https://github.com/Kozea/CairoSVG/actions">GitHub Actions</a>
+        launches our tests, it is able to render more than 270
+        reference images twice in less than 7.5 seconds (yes, that's
+        about 75 simple images per second).
+      </p>
+
+      <h3>Rendering model, document structure, coordinate systems, transformations and units</h3>
+      <p>
+        CairoSVG knows each tag, transformation and unit defined in the
+        specification, as long as they're not related to interactivity,
+        linking, scripting or animation. SVG files are parsed by
+        <a href="https://docs.python.org/3/library/xml.etree.elementtree.html">ElementTree</a> and
+        tested against common XML attacks thanks to
+        <a href="https://pypi.python.org/pypi/defusedxml">defusedxml</a>.
+      </p>
+      <p>
+        There should be no real problems with these base features.
+      </p>
+
+      <h3>Basic shapes, paths, markers</h3>
+      <p>
+        Basic shapes and paths are very well supported, with no real bug
+        known in real-life examples. Simple markers are quite well
+        supported, but some of its advanced features (overflow and
+        relative units for example) are not supported.
+      </p>
+
+      <h3>Styling</h3>
+      <p>
+        Styling is possible thanks to both dedicated XML attributes and CSS.
+      </p>
+      <p>
+        Stylesheets are parsed with an external parser called
+        <a href="https://doc.courtbouillon.org/tinycss2">tinycss2</a>
+        and applied using an external selector-to-python converter called
+        <a href="https://doc.courtbouillon.org/cssselect2">cssselect2</a>:
+        styling is thus pretty solid. Nevertheless, some minor priority
+        bugs are known (such as <code>!important</code> CSS properties
+        being less important than the ones defined in XML attributes, for
+        example).
+      </p>
+
+      <h3>Colors, gradients, patterns, clipping, masking, filtering, compositing</h3>
+      <p>
+        Colors are generally well supported. The biggest missing features
+        related to colors are the lack of support for ICC color schemes,
+        missing color interpolation, and missing gamma correction for
+        external raster images.
+      </p>
+      <p>
+        Gradients, patterns and clipping are well supported.
+      </p>
+      <p>
+        Masking is correctly supported, except from odd-even rules,
+        luminance-based masks and intersections.
+      </p>
+      <p>
+        Only <code>feOffset</code>, <code>feBlend</code>
+        and <code>feFlood</code> filters are supported. The
+        other filters are really hard to support, mainly due to the lack
+        of raster filters in Cairo.
+      </p>
+      <p>
+        Compositing rules as described in the specification are generally
+        correctly followed by CairoSVG, meaning that alpha groups are
+        created when needed before compositing.
+      </p>
+
+      <h3>Images</h3>
+      <p>
+        Raster images (including PNG and JPEG) can be included using the
+        <a href="http://python-imaging.github.io/">Pillow</a>
+        library. SVG images can be included using … CairoSVG!
+      </p>
+
+      <h3>Text and fonts</h3>
+      <p>
+        Text and features related to fonts are poorly supported.
+      </p>
+      <p>
+        Simple text based on Latin or Cyrillic alphabets is generally
+        displayed correctly. Horizontal alignment is quite well supported,
+        really simple vertical alignment (top, middle, bottom) is
+        supported too.
+      </p>
+      <p>
+        Other languages, and particularly those based on right-to-left or
+        top-to-bottom directions are not supported at all.
+      </p>
+      <p>
+        Nested text (with <code>tspan</code> tags) is very well supported.
+      </p>
+      <p>
+        Individual letter rotation is supported.
+      </p>
+      <p>
+        Text on path is supported, even with nested, translated <code>tspan</code> text.
+      </p>
+      <p>
+        Fonts are managed by Cairo, which is known to be bad at managing
+        advanced font features. Font family, size, weight and style are
+        supported for common simple values, but don't follow the
+        specification on many points (including the font family choice
+        when multiple values are given). Hinting and anti-aliasing are
+        supported. Kerning, stretching, font variants, word and letter
+        spacing options, glyph orientations, baseline shifts and many
+        other properties are not supported.
+      </p>
+      <p>
+        Cairo relies on <a href="http://freetype.org/">FreeType</a> to
+        reach fonts installed on your system. Many formats are supported,
+        including TTF, OTF and WOFF, but the fonts need to be installed.
+        As a consequence, it's not possible to reference fonts thanks to
+        the CSS <code>@font-face</code> property.
+      </p>
+      <p>
+        CairoSVG doesn't support SVG fonts.
+      </p>
+
+      <h3>Interactivity, linking, scripting, animation</h3>
+      <p>
+        These features are not applicable or not really interesting in a
+        static environment, they are not and will not be implemented.
+      </p>
+    </section>
+
+    <section id="security">
+      <h2>Security</h2>
+      <p>
+        This section has been inspired by WeasyPrint’s documentation.
+      </p>
+      <p>
+        When used with untrusted SVG, CairoSVG can meet security
+        problems. You will need extra configuration in your Python
+        application to avoid high memory use, endless renderings or
+        local files leaks.
+      </p>
+      <p>
+        As for any service dealing with untrusted data, you should at
+        least follow basic security rules with CairoSVG: don’t launch
+        the service as root, launch it as a user with limited access
+        to filesystem, network and memory. Using a container can also
+        be a simple way to limit the possibilities given to an
+        attacker in case of security breach.
+      </p>
+
+      <h3 id="long-renderings">Long Renderings</h3>
+      <p>
+        CairoSVG is pretty slow and can take a long time to render
+        long documents or specially crafted SVG files.
+      </p>
+      <p>
+        When CairoSVG used on a server with SVG files from untrusted
+        sources, this problem can lead to very long time renderings,
+        with processes with high CPU and memory use. Even small
+        documents may lead to really long rendering times, restricting
+        SVG document size is not enough.
+      </p>
+      <p>
+        If you use CairoSVG on a server with SVG samples coming from
+        untrusted users, you should:
+      </p>
+      <ul>
+        <li>limit rendering time and memory use of your process, for example using <code>evil-reload-on-as</code> and <code>harakiri</code> options if you use uWSGI,</li>
+        <li>limit memory use at the OS level, for example with ulimit on Linux,</li>
+        <li>automatically kill the process when it uses too much memory or when the rendering time is too high, by regularly launching a script to do so if no better option is available,</li>
+        <li>truncate and sanitize HTML and CSS input to avoid very long documents and access to external URLs.</li>
+      </ul>
+
+      <h3>Infinite Requests</h3>
+      <p>
+        CairoSVG can reach files on the network, for example using <code>https://</code>
+        URIs. For various reasons, HTTP requests may take a long time and lead
+        to problems similar to Long Renderings.
+      </p>
+      <p>
+        If you use CairoSVG on a server with SVG samples
+        coming from untrusted users, or need to reach network
+        resources, you should:
+      </p>
+      <ul>
+        <li>follow solutions listed in <a href="#long-renderings">Long Renderings</a>.</li>
+      </ul>
+
+      <h3>Infinite Loops</h3>
+      <p>
+        CairoSVG has been hit by a large number of bugs, including
+        infinite loops. Specially crafted SVG files can quite
+        easily lead to infinite loops and infinite rendering times.
+      </p>
+      <p>
+        If you use CairoSVG on a server with SVG samples coming from
+        untrusted users, you should:
+      </p>
+      <ul>
+        <li>follow solutions listed in <a href="#long-renderings">Long Renderings</a>.</li>
+      </ul>
+
+      <h3>Huge Values</h3>
+      <p>
+        CairoSVG doesn’t restrict integer and float values used in
+        SVG. Using huge values for some properties can lead to various
+        problems, including infinite rendering times, high memory use
+        and crashes.
+      </p>
+      <p>
+        This problem is really hard to avoid. Even parsing SVG
+        and searching for huge values is not enough, as it
+        is quite easy to trick pre-processors using relative units
+        (<code>em</code> and <code>%</code> for example).
+      </p>
+      <p>
+        If you use CairoSVG on a server with SVG samples coming from
+        untrusted users, you should:
+      </p>
+      <ul>
+        <li>follow solutions listed in <a href="#long-renderings">Long Renderings</a>.</li>
+      </ul>
+
+      <h3>Access to Local Files</h3>
+      <p>
+        CairoSVG can reach files on the local filesystem using <code>file://</code>
+        URIs. These files can be shown in img or embed tags for
+        example.
+      </p>
+      <p>
+        When CairoSVG used on a server with SVG files from
+        untrusted sources, this feature may be used to know if files
+        are present on the server filesystem, and to embed them in
+        generated documents.
+      </p>
+      <p>
+        Unix-like systems also have special local files with infinite
+        size, like <code>/dev/urandom</code>. Referencing these files in SVG files
+        obviously lead to infinite time renderings.
+      </p>
+      <p>
+        If you use CairoSVG on a server with SVGsamples coming from
+        untrusted users, you should:
+      </p>
+      <ul>
+        <li>restrict your process access to trusted files using sandboxing solutions,</li>
+        <li>follow solutions listed in <a href="#long-renderings">Long Renderings</a>.</li>
+      </ul>
+
+      <h3>System Information Leaks</h3>
+      <p>
+        CairoSVG relies on many libraries that can leak hardware and
+        software information. Even when this information looks
+        useless, it can be used by attackers to exploit other security
+        breaches.
+      </p>
+      <p>
+        Leaks can include (but are not restricted to):
+      </p>
+      <ul>
+        <li>locally installed fonts (using <code>font-family</code> and <code>@font-face</code>),</li>
+        <li>network configuration (IPv4 and IPv6 support, IP addressing, firewall configuration, using <code>https://</code> URIs and tracking time used to render documents),</li>
+        <li>Python, Cairo and other libraries versions (implementation details lead to different renderings).</li>
+      </ul>
+    </section>
+    </main>
+
+    <footer>
+      <ul>
+        <li><a href="https://www.courtbouillon.org">A CourtBouillon Project</a></li>
+        <li><a href="https://github.com/Kozea/CairoSVG">Fork me on GitHub</a></li>
+      </ul>
+    </footer>
+  </body>
+</html>
